@@ -1,0 +1,136 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:7.2.2'
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        flatDir { dirs 'app/libs' }
+        maven { url 'https://jitpack.io' }
+    }
+}
+
+apply plugin: 'com.android.application'
+
+android {
+    namespace "com.phamlehoan.goviauto"
+    compileSdkVersion 34
+
+    defaultConfig {
+        applicationId "com.phamlehoan.goviauto"
+        minSdkVersion 21   // Android 5.0
+        targetSdkVersion 29
+        // CI truyền -PautoVersionCode / -PautoVersionName (từ tag vX.Y.Z); local giữ mặc định
+        versionCode = (findProperty("autoVersionCode") ?: "1").toString().toInteger()
+        versionName = (findProperty("autoVersionName") ?: "1.1.5").toString()
+
+        // Chữ ký tham chiếu (SHA-256 chứng chỉ release, 64 hex) — CI/build-release truyền -PautoSigSha256.
+        // Chia 4 mảnh để IntegrityGuard so từng mảnh (không để lộ chuỗi nguyên vẹn trong DEX).
+        def sigSha = (findProperty("autoSigSha256") ?: "").toString().replace(":", "").toUpperCase()
+        if (sigSha.length() != 64) sigSha = ""
+        buildConfigField "String", "SIG_A", "\"${sigSha ? sigSha.substring(0, 16) : ''}\""
+        buildConfigField "String", "SIG_B", "\"${sigSha ? sigSha.substring(16, 32) : ''}\""
+        buildConfigField "String", "SIG_C", "\"${sigSha ? sigSha.substring(32, 48) : ''}\""
+        buildConfigField "String", "SIG_D", "\"${sigSha ? sigSha.substring(48, 64) : ''}\""
+
+        // Khóa API web Firebase (Firestore báo cáo lỗi), giống Pro: ưu tiên -PfirebaseApiKey / env FIREBASE_API_KEY,
+        // sau đó đọc app/google-services.json (CI giải mã từ secret GOOGLE_SERVICES_JSON; gitignored).
+        def fbKey = (findProperty("firebaseApiKey") ?: System.getenv("FIREBASE_API_KEY") ?: "").toString()
+        def gsFile = file("app/google-services.json")
+        if (!fbKey && gsFile.exists()) {
+            try {
+                fbKey = new groovy.json.JsonSlurper().parse(gsFile).client[0].api_key[0].current_key.toString()
+            } catch (Exception ignored) {}
+        }
+        buildConfigField "String", "FIREBASE_API_KEY", "\"${fbKey}\""
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'app/src/main/AndroidManifest.xml'
+            java.srcDirs = ['app/src/main/java', "${buildDir}/generated/source/r/debug"]
+            res.srcDirs = ['app/src/main/res']
+            assets.srcDirs = ['app/src/main/assets']
+        }
+    }
+
+    signingConfigs {
+        release {
+            // Keystore: javis-auto/release.keystore (hoặc gnavi_auto.jks) — KHÔNG commit.
+            // CI giải mã từ secret KEYSTORE_BASE64; mật khẩu qua biến môi trường.
+            def jks = file("gnavi_auto.jks")
+            def ks = file("release.keystore")
+            storeFile jks.exists() ? jks : ks
+            storePassword System.getenv("KEYSTORE_PASSWORD")
+            keyAlias System.getenv("KEY_ALIAS") ?: "key0"
+            keyPassword System.getenv("KEY_PASSWORD") ?: System.getenv("KEYSTORE_PASSWORD")
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'app/proguard-rules.pro'
+            def hasKeystore = (file("gnavi_auto.jks").exists() || file("release.keystore").exists()) &&
+                    System.getenv("KEYSTORE_PASSWORD")
+            if (hasKeystore) {
+                signingConfig signingConfigs.release
+            } else {
+                // Thiếu keystore: chỉ để kiểm tra build/R8 ở máy local — CI kiểm tra riêng và dừng
+                println "WARNING: không có keystore/KEYSTORE_PASSWORD -> release ký bằng khoá debug (KHÔNG phát hành)"
+                signingConfig signingConfigs.debug
+            }
+        }
+    }
+
+    lintOptions {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    buildFeatures {
+        viewBinding false
+    }
+}
+
+dependencies {
+    // Gỡ lỗi không dây (Android 11+): ghép nối SPAKE2 + TLS để cầu nối ADB không cần cáp / adb tcpip
+    // libadb + spake2: bản vá cục bộ trong app/libs (đã bỏ thuộc tính Signature để D8/R8 của AGP 7.2 không sập NPE)
+    implementation(name: 'libadb-android-3.1.1', ext: 'aar')
+    implementation(name: 'spake2-android-2.2.1', ext: 'aar')
+    implementation 'org.bouncycastle:bcprov-jdk15to18:1.81'
+    implementation 'androidx.annotation:annotation:1.9.1'
+    implementation 'com.github.MuntashirAkon:sun-security-android:1.1'
+    implementation 'org.conscrypt:conscrypt-android:2.5.3'
+    // Vẽ mã QR chuyển khoản (hộp thoại "Ủng hộ tác giả")
+    implementation 'com.google.zxing:core:3.5.3'
+}
+
+// Đồng bộ app-debug.apk gốc với APK Gradle thật (tránh cài nhầm bản cũ).
+tasks.whenTaskAdded { task ->
+    if (task.name == "assembleDebug") {
+        task.doLast {
+            def out = file("${buildDir}/outputs/apk/debug/Govi-Auto-debug.apk")
+            if (out.exists()) {
+                copy {
+                    from out
+                    into projectDir
+                    rename { "app-debug.apk" }
+                }
+            }
+        }
+    }
+}

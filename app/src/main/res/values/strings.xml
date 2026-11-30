@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Govi Auto</string>
+    <string name="notification_listener_label">Govi Auto</string>
+    <string name="mirror_a11y_desc">Chỉ dùng để giả lập chạm/vuốt khi bạn điều khiển màn hình điện thoại từ màn hình xe (chế độ phản chiếu). Không đọc nội dung màn hình.</string>
+    <string name="mirror_a11y_label">Govi Auto — chạm từ màn xe</string>
+</resources>

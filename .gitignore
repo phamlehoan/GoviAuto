@@ -1,0 +1,38 @@
+# Gradle
+.gradle/
+build/
+*.apk
+*.aab
+*.aar
+# 2 thư viện ADB đã vá cục bộ — bắt buộc commit để CI build được
+!app/libs/libadb-android-3.1.1.aar
+!app/libs/spake2-android-2.2.1.aar
+
+# Android Studio
+.idea/
+*.iml
+.DS_Store
+
+# Local configuration
+local.properties
+local/
+
+# Build
+/captures
+.externalNativeBuild
+.cxx
+
+# Runtime
+*.log
+tmp/
+
+# Keystore / bí mật ký APK — TUYỆT ĐỐI không commit
+*.jks
+*.keystore
+*.pkcs12
+release.properties
+
+# Secrets sinh bởi scripts/gen-keystore.sh
+keystore-secrets.txt
+
+google-services.json

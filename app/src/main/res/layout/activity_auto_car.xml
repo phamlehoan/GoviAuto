@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_main"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <!-- Tiêu đề (giống Govi Remote): tên app + phụ đề bên trái, nút ba chấm bên phải -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="16dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:layout_toStartOf="@id/btnOverflow"
+            android:orientation="vertical"
+            android:paddingEnd="8dp">
+
+            <TextView
+                android:id="@+id/tvAppTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.05"
+                android:text="Govi Auto"
+                android:textColor="@color/primary"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Chiếu Android Auto từ điện thoại"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnOverflow"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:background="@drawable/bg_icon_btn"
+            android:contentDescription="Thêm"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_aa_more"
+            android:stateListAnimator="@null" />
+    </RelativeLayout>
+
+    <ScrollView
+        android:id="@+id/aaScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:overScrollMode="ifContentScrolls"
+        android:paddingTop="4dp"
+        android:paddingBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <!-- Trạng thái kết nối -->
+            <LinearLayout
+                android:id="@+id/aaHero"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_aa_hero_idle"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:id="@+id/aaDot"
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
+                        android:background="@drawable/bg_aa_dot_off" />
+
+                    <TextView
+                        android:id="@+id/tvAaState"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:text="Chưa kết nối"
+                        android:textColor="@color/white"
+                        android:textSize="21sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:alpha="0.9"
+                        android:src="@drawable/ic_aa_car" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvAaSub"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvChipMode"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_aa_chip"
+                        android:paddingStart="12dp"
+                        android:paddingTop="5dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="5dp"
+                        android:text="Qua ADB"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvChipLink"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_aa_chip"
+                        android:paddingStart="12dp"
+                        android:paddingTop="5dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="5dp"
+                        android:text="ADB chưa sẵn sàng"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Cảnh báo: Waze Mod (không phải Waze trên Google Play) -->
+            <TextView
+                style="@style/AaSection"
+                android:text="Cảnh báo" />
+
+            <LinearLayout
+                android:id="@+id/aaWaze"
+                style="@style/AaCard">
+
+                <!-- Công tắc hiện cảnh báo nằm TRƯỚC (luôn hiện, phản ánh trạng thái đã lưu) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Hiện cảnh báo Waze Mod"
+                        android:textColor="@color/text_primary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <Switch
+                        android:id="@+id/swAlertWaze"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <!-- Trạng thái gói + nút Cài / Cập nhật (gọn, một dòng) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvAlertWazeState"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Chưa cài"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/btnAlertWazeGet"
+                        style="@style/AaButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:background="@drawable/btn_teal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:text="Cài" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvWazeDl"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <ProgressBar
+                    android:id="@+id/pbWazeDl"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="6dp"
+                    android:max="100"
+                    android:progressBackgroundTint="#FF232A3A"
+                    android:progressTint="@color/primary"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/btnWazeCancel"
+                    style="@style/AaButton"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_aa_btn_tonal"
+                    android:text="Huỷ tải"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Cách chiếu -->
+            <TextView
+                style="@style/AaSection"
+                android:text="Cách chiếu" />
+
+            <LinearLayout
+                style="@style/AaCard"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnModeAdb"
+                        style="@style/AaButton"
+                        android:layout_width="0dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:text="Qua ADB" />
+
+                    <TextView
+                        android:id="@+id/btnModeMirror"
+                        style="@style/AaButton"
+                        android:layout_width="0dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:text="Phản chiếu" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Qua ADB: ghép nối -->
+            <TextView
+                android:id="@+id/secPair"
+                style="@style/AaSection"
+                android:text="Ghép nối ADB" />
+
+            <LinearLayout
+                android:id="@+id/aaPair"
+                style="@style/AaCard">
+
+                <TextView
+                    android:id="@+id/tvPairState"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvPairHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/boxPairForm"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/btnPairOpen"
+                        style="@style/AaButton"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_aa_btn_tonal"
+                        android:text="Mở Gỡ lỗi không dây" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <EditText
+                            android:id="@+id/etPairCode"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_aa_btn_tonal"
+                            android:hint="Mã ghép nối 6 số"
+                            android:inputType="number"
+                            android:maxLength="6"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
+                            android:textColor="@color/white"
+                            android:textColorHint="@color/text_muted"
+                            android:textSize="16sp" />
+
+                        <TextView
+                            android:id="@+id/btnPairGo"
+                            style="@style/AaButton"
+                            android:layout_width="110dp"
+                            android:background="@drawable/btn_teal"
+                            android:text="Ghép nối" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Phản chiếu: chia sẻ màn hình -->
+            <TextView
+                android:id="@+id/secMirror"
+                style="@style/AaSection"
+                android:text="Chia sẻ màn hình" />
+
+            <LinearLayout
+                android:id="@+id/aaMirror"
+                style="@style/AaCard">
+
+                <TextView
+                    android:id="@+id/tvShareState"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnShareScreen"
+                    style="@style/AaButton"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/btn_teal"
+                    android:text="Chia sẻ toàn bộ màn hình" />
+
+                <TextView
+                    android:id="@+id/btnStopShare"
+                    style="@style/AaButton"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/btn_red"
+                    android:text="Dừng chia sẻ màn hình"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/btnOpenGovi"
+                    style="@style/AaButton"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/btn_purple"
+                    android:text="Mở Govi trên điện thoại" />
+            </LinearLayout>
+
+            <!-- Chẩn đoán lỗi -->
+            <TextView
+                style="@style/AaSection"
+                android:text="Chẩn đoán lỗi" />
+
+            <LinearLayout style="@style/AaCard">
+
+                <TextView
+                    android:id="@+id/btnAaDiag"
+                    style="@style/AaButton"
+                    android:background="@drawable/bg_aa_btn_tonal"
+                    android:text="Bắt đầu thu log" />
+
+                <LinearLayout
+                    android:id="@+id/diagPanel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <ScrollView
+                        android:id="@+id/diagScroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="260dp"
+                        android:background="#000000"
+                        android:padding="8dp">
+
+                        <TextView
+                            android:id="@+id/tvDiagLog"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:textColor="#7CFC9A"
+                            android:textSize="10sp" />
+                    </ScrollView>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/btnDiagCancel"
+                            style="@style/AaButton"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_aa_btn_tonal"
+                            android:text="Hủy" />
+
+                        <TextView
+                            android:id="@+id/btnDiagSend"
+                            style="@style/AaButton"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/btn_teal"
+                            android:text="Gửi log" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvAaLog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_aa_card"
+                android:fontFamily="monospace"
+                android:padding="14dp"
+                android:textColor="@color/text_secondary"
+                android:textIsSelectable="true"
+                android:textSize="11sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Nút Kết nối / Ngắt kết nối: luôn ở cuối màn hình -->
+    <TextView
+        android:id="@+id/btnConnect"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/btn_primary"
+        android:gravity="center"
+        android:text="Kết nối"
+        android:textColor="@color/white"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+</LinearLayout>

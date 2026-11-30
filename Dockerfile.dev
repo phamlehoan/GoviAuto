@@ -1,0 +1,48 @@
+# Development Dockerfile for javis-auto - fast builds with caching
+FROM ubuntu:22.04
+
+# Install dependencies
+RUN apt-get update && apt-get install -y \
+    openjdk-11-jdk \
+    wget \
+    unzip \
+    git \
+    curl \
+    android-tools-adb \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Android SDK
+ENV ANDROID_HOME=/opt/android-sdk
+ENV PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH
+
+RUN mkdir -p $ANDROID_HOME && \
+    cd $ANDROID_HOME && \
+    wget -q https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip && \
+    unzip -q commandlinetools-linux-*.zip && \
+    rm commandlinetools-linux-*.zip && \
+    mkdir -p cmdline-tools/latest && \
+    mv cmdline-tools/* cmdline-tools/latest/ 2>/dev/null || true
+
+# Accept licenses and install SDK components
+RUN yes | sdkmanager --licenses && \
+    sdkmanager "platforms;android-30" \
+               "platforms;android-31" \
+               "platforms;android-32" \
+               "build-tools;30.0.3" \
+               "build-tools;31.0.0"
+
+# Create gradle home and set permissions
+RUN mkdir -p /root/.gradle && chmod -R 777 /root/.gradle
+
+# Set working directory
+WORKDIR /app
+
+# Make gradlew executable before copying
+ONBUILD COPY gradlew* ./
+ONBUILD RUN chmod +x ./gradlew || true
+
+# Volume for gradle cache
+VOLUME /root/.gradle
+
+# Default command - keep container running
+CMD ["sleep", "infinity"]

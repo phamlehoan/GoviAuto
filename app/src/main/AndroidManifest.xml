@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:networkSecurityConfig="@xml/network_security_config">
+
+    <queries>
+        <!-- Waze Mod: gói nào đăng ký service API này (hiện là com.chisadin.wazemod; bản cũ com.waze).
+             Waze Google Play không có action này nên không bị coi là Waze Mod. -->
+        <intent>
+            <action android:name="com.wazemod.api.action.BIND" />
+        </intent>
+    </queries>
+
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+    <uses-feature android:name="android.hardware.usb.accessory" android:required="false" />
+
+    <!-- Mạng: kiểm tra phiên bản, cầu nối ADB không dây, kết nối Wi-Fi tới xe -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Bluetooth: bắt tay Android Auto không dây -->
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- Dịch vụ nền chiếu màn hình / âm thanh -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Thu tiếng app trong ô (Maps/YouTube…) và micro xe -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Danh sách app cho dock/desktop xe -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- Hình nền điện thoại làm nền desktop xe -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <!-- Tự bật/tắt Developer mode theo phiên chiếu; cấp một lần: adb shell pm grant <gói> android.permission.WRITE_SECURE_SETTINGS -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- Tự cài lại / cập nhật với nguồn cài là cửa hàng ứng dụng để Android Auto chịu liệt kê -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application
+        android:name=".GoviAutoApp"
+        android:allowBackup="true"
+        android:appCategory="productivity"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:theme="@style/Theme.GoviAuto"
+        android:usesCleartextTraffic="true">
+
+        <!-- Cấp quyền đọc APK cần cài cho trình cài đặt hệ thống -->
+        <provider
+            android:name=".util.OtaApkProvider"
+            android:authorities="${applicationId}.ota"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <!-- Màn chính: chiếu giao diện Govi lên màn Android Auto của xe -->
+        <activity
+            android:name=".aa.AutoCarActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.GoviAuto">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.hardware.usb.action.USB_ACCESSORY_ATTACHED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.hardware.usb.action.USB_ACCESSORY_ATTACHED"
+                android:resource="@xml/usb_aa_filter" />
+        </activity>
+
+        <activity
+            android:name=".aa.AudioGrantActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <activity
+            android:name=".aa.AaKeepAliveActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <activity
+            android:name=".aa.AaSetupActivity"
+            android:exported="false"
+            android:label="Thiết lập Android Auto"
+            android:theme="@style/Theme.GoviAuto" />
+
+        <activity
+            android:name=".ui.UpdateRequiredActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
+
+        <service
+            android:name=".aa.AaProjectionService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+        <service
+            android:name=".aa.AudioProjectionService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
+        <!-- Chế độ phản chiếu (không cần ADB): giả lập chạm/vuốt lên màn điện thoại từ màn xe -->
+        <service
+            android:name=".aa.GoviAccessibilityService"
+            android:label="@string/mirror_a11y_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/govi_mirror_a11y" />
+        </service>
+
+        <!-- Chỉ để được cấp "Truy cập thông báo" → đọc bài đang phát (MediaSession) cho màn xe -->
+        <service
+            android:name=".service.AutoNotificationListener"
+            android:label="@string/notification_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <receiver
+            android:name=".adb.WirelessPairing$Receiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.phamlehoan.goviauto.WADB_PAIR" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".aa.BridgeBootReceiver"
+            android:exported="true"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
+                <action android:name="android.net.wifi.STATE_CHANGE" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>
