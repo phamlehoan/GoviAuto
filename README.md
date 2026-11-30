@@ -130,7 +130,10 @@ Govi Auto là phần mềm **mã nguồn xem được (source-available), không
 
 ## Phát hành tự động
 
-Workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) chạy mỗi khi có commit vào nhánh **`main`** (kể cả merge pull request): build APK release, đặt tên `GoviAuto.apk` và tạo GitHub Release mới đánh dấu **latest**. Chỉ khi merge vào `main` mới có bản phát hành.
+Workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) chạy khi có commit vào **`main`** hoặc **`develop`**, build APK release và đặt tên tệp theo quy ước `govi-auto.apk`:
+
+- **Stable (`main`, kể cả merge pull request):** tạo GitHub Release mới đánh dấu **latest** trên repo này. Đây là bản OTA trong ứng dụng lấy về.
+- **Beta (`develop`):** build lại mỗi khi có code mới và lưu `govi-auto.apk` làm **artifact** của lần chạy (giữ 14 ngày). Workflow **không** tạo release và không đụng repo `g-navi-pro`: tác giả tự tải artifact về rồi tự up lên bản phát hành của `g-navi-pro` (nơi trang chủ lấy bản beta). OTA trong ứng dụng không lấy bản beta.
 
 - **Phiên bản:** `versionName` lấy từ giá trị mặc định trong `build.gradle`; `versionCode = 100 + số lần chạy workflow`. Tag là `v<versionName>-b<số lần chạy>`; mô tả release có dòng `versionCode: N` để ứng dụng so sánh khi cập nhật OTA. Muốn phát hành phiên bản mới thì sửa `versionName` mặc định trong `build.gradle` rồi merge.
 - **Secrets cần thiết lập** (Settings → Secrets and variables → Actions):
@@ -138,5 +141,6 @@ Workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) chạy
   - `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`
   - `GOOGLE_SERVICES_JSON` (tuỳ chọn, chuỗi base64 của `app/google-services.json`) để bật báo cáo lỗi.
 - **Thiếu keystore:** workflow vẫn build nhưng ký bằng khoá debug và chỉ tạo **pre-release** (không được coi là "latest" nên không có OTA), vì mỗi lần chạy khoá debug khác nhau sẽ làm bản cập nhật không cài đè được.
-- **Tải trực tiếp bản mới nhất:** `https://github.com/phamlehoan/GoviAuto/releases/latest/download/GoviAuto.apk`
-- **OTA trong ứng dụng:** Govi Auto tự kiểm tra bản "latest" khi mở (tối đa 6 giờ một lần) và có nút **Kiểm tra cập nhật** ở màn chính; tải `GoviAuto.apk` rồi cài với nguồn cài là cửa hàng ứng dụng để Android Auto vẫn liệt kê.
+- **Tải trực tiếp:** stable `https://github.com/phamlehoan/GoviAuto/releases/latest/download/govi-auto.apk`; beta `https://github.com/phamlehoan/g-navi-pro/releases/latest/download/govi-auto.apk`. Trang chủ có hai nút Stable và Beta (`/govi-auto`, `/govi-auto-beta`).
+- **Cài đè giữa hai kênh:** stable và beta phải ký bằng cùng một khoá thì mới cài đè lên nhau được; bản ký khoá debug phải gỡ rồi cài lại.
+- **OTA trong ứng dụng:** Govi Auto tự kiểm tra bản "latest" khi mở (tối đa 6 giờ một lần) và có nút **Kiểm tra cập nhật** ở màn chính; tải `govi-auto.apk` rồi cài với nguồn cài là cửa hàng ứng dụng để Android Auto vẫn liệt kê.

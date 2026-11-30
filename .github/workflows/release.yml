@@ -1,10 +1,12 @@
 name: Release
 
-# Mỗi lần có commit vào nhánh main (kể cả merge PR) -> build APK và phát hành lên GitHub Releases.
-# Ứng dụng tự cập nhật (OTA) từ bản "latest" của repo này.
+# Hai kênh phát hành (tên tệp theo quy ước: govi-auto.apk):
+#  - main    -> bản STABLE: release thường trên repo này (đánh dấu latest). Ứng dụng tự cập nhật (OTA) từ bản "latest".
+#  - develop -> bản BETA: mỗi lần có code mới trên develop thì build và lưu govi-auto.apk làm artifact của lần chạy
+#               (14 ngày). KHÔNG tạo release và không đụng g-navi-pro: tác giả tự tải artifact về và tự up lên release g-navi-pro.
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 permissions:
@@ -24,12 +26,15 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '11'      # Android Gradle Plugin 7.2.2 / Gradle 7.5
+          java-version: '17'      # sdkmanager mới cần JDK 17+; AGP 7.2.2 / Gradle 7.5 vẫn chạy được trên 17
           cache: gradle
 
       - uses: android-actions/setup-android@v3
+        with:
+          packages: ''   # mặc định action cài gói "tools" (đã bị Google gỡ khỏi kho) -> lỗi; để trống, cài gói cần dùng ở bước sau
       - name: Cài SDK platform 34 + build-tools
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+        # compileSdk 34 + build-tools 30.0.3 (mặc định của AGP 7.2.2, cài sẵn để Gradle khỏi phải tự tải) + 34.0.0
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "build-tools;30.0.3"
 
       - name: Tính phiên bản
         id: ver
@@ -83,24 +88,29 @@ jobs:
             -PautoSigSha256=${{ steps.sign.outputs.sha }}
           APK=$(find build/outputs/apk/release -name '*.apk' | head -n1)
           [ -n "$APK" ] || { echo "Không thấy APK release"; exit 1; }
-          cp "$APK" GoviAuto.apk
-          ls -l GoviAuto.apk
+          cp "$APK" govi-auto.apk
+          ls -l govi-auto.apk
 
-      - name: Tạo GitHub Release
+      - name: Phát hành STABLE (main) lên GitHub Releases của repo này
+        if: github.ref_name == 'main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ steps.ver.outputs.tag }}"
           NOTES="versionCode: ${{ steps.ver.outputs.code }}
-          Commit: ${GITHUB_SHA}
+          Commit: ${GITHUB_SHA} (nhánh ${GITHUB_REF_NAME})
           Mã nguồn: https://github.com/${GITHUB_REPOSITORY}/tree/${GITHUB_SHA} (PolyForm Noncommercial 1.0.0)"
           if [ "${{ steps.sign.outputs.signed }}" = "true" ]; then
-            gh release create "$TAG" GoviAuto.apk --target "$GITHUB_SHA" \
-              --title "Govi Auto ${{ steps.ver.outputs.base }} (build ${GITHUB_RUN_NUMBER})" \
-              --notes "$NOTES" --latest
+            gh release create "$TAG" govi-auto.apk --target "$GITHUB_SHA"               --title "Govi Auto ${{ steps.ver.outputs.base }} (build ${GITHUB_RUN_NUMBER})"               --notes "$NOTES" --latest
           else
-            gh release create "$TAG" GoviAuto.apk --target "$GITHUB_SHA" \
-              --title "Govi Auto ${{ steps.ver.outputs.base }} (build ${GITHUB_RUN_NUMBER}) - CHƯA KÝ CHÍNH THỨC" \
-              --notes "$NOTES
+            gh release create "$TAG" govi-auto.apk --target "$GITHUB_SHA"               --title "Govi Auto ${{ steps.ver.outputs.base }} (build ${GITHUB_RUN_NUMBER}) - CHƯA KÝ CHÍNH THỨC"               --notes "$NOTES
           Bản này ký bằng khoá debug (repo chưa có secrets khoá ký) nên không dùng để phát hành/OTA." --prerelease
           fi
+
+      - name: Lưu artifact (beta)
+        if: github.ref_name != 'main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: govi-auto-beta
+          path: govi-auto.apk
+          retention-days: 14

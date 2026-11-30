@@ -36,7 +36,7 @@ import java.util.regex.Pattern;
 public final class AppUpdater {
     private static final String TAG = "AppUpdater";
     private static final String API = "https://api.github.com/repos/phamlehoan/GoviAuto/releases/latest";
-    static final String ASSET = "GoviAuto.apk";
+    static final String ASSET = "govi-auto.apk";
     private static final String PREFS = "goviauto_update";
     private static final long CHECK_EVERY_MS = 6L * 60L * 60L * 1000L;
     private static final long MIN_APK_BYTES = 1024L * 1024L;
