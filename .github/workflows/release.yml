@@ -81,6 +81,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          sed -i 's/\r$//' gradlew   # phòng trường hợp commit từ Windows mang CRLF
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease \
             -PautoVersionCode=${{ steps.ver.outputs.code }} \

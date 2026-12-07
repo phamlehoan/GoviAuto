@@ -1,36 +1,24 @@
-# Govi Remote — quy tắc R8/ProGuard cho bản release
+# Govi Auto — quy tắc R8/ProGuard cho bản release
 
-# Giữ số dòng cho stacktrace (crash báo cáo đọc được); ẩn tên file nguồn
+# Giữ số dòng cho stacktrace (báo cáo lỗi đọc được); ẩn tên file nguồn
 -keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod
 -renamesourcefileattribute SourceFile
 
-# SoftApCallback: tạo bằng java.lang.reflect.Proxy tới interface của framework (GpsSharingService).
-# Phương thức được gọi theo TÊN ("onConnectedClientsChanged"…) — không được đổi tên/loại bỏ.
--keep class com.phamlehoan.gnaviclient.service.GpsSharingService { *; }
--keep class com.phamlehoan.gnaviclient.service.GpsSharingService$* { *; }
+# AudioShellMain được đẩy lên điện thoại và chạy bằng quyền shell qua `app_process ... com.phamlehoan.goviauto.aa.AudioShellMain`
+# (gọi theo TÊN lớp, không có tham chiếu nào trong mã) — R8 sẽ xoá/đổi tên nếu không giữ.
+-keep class com.phamlehoan.goviauto.aa.AudioShellMain { *; }
+-keep class com.phamlehoan.goviauto.aa.AudioShellMain$* { *; }
 
-# Dịch vụ / Activity / Receiver khai báo trong manifest đã được AGP giữ tự động.
-
-# BluetoothSPPServer / HTTP server tự viết: giữ lớp callback (gọi qua interface lồng nhau)
--keep class com.phamlehoan.gnaviclient.service.BluetoothSPPServer { *; }
--keep class com.phamlehoan.gnaviclient.service.BluetoothSPPServer$* { *; }
--keep class com.phamlehoan.gnaviclient.service.SimpleHttpServer { *; }
--keep class com.phamlehoan.gnaviclient.service.SimpleHttpServer$* { *; }
-
-# Mượn giọng nói cho xe
--keep class com.phamlehoan.gnaviclient.service.VoiceBorrow { *; }
-
-# ZXing (quét/sinh QR)
--dontwarn com.google.zxing.**
-
-# org.json dùng reflection nhẹ ở một số API cũ
--keep class org.json.** { *; }
-
-# Reflection vào API ẩn của framework (getWifiApState, registerSoftApCallback…) nằm trong lớp
-# hệ thống — không bị đổi tên, chỉ cần không strip lệnh gọi.
+# Reflection vào API ẩn của framework (SystemProperties, createRfcommSocket, PowerManager.wakeUp…) nằm trong lớp
+# hệ thống — không bị đổi tên, chỉ cần không báo thiếu lớp.
 -dontwarn android.net.wifi.**
 -dontwarn android.bluetooth.**
 
+# Shizuku chỉ được dò bằng Class.forName (có thể không có mặt)
+-dontwarn rikka.shizuku.**
+
+# ZXing (vẽ mã QR chuyển khoản)
+-dontwarn com.google.zxing.**
 
 # Gỡ lỗi không dây (libadb-android + Conscrypt + SPAKE2 + sun-security-android)
 -keep class io.github.muntashirakon.** { *; }
@@ -41,3 +29,6 @@
 -dontwarn org.conscrypt.**
 -dontwarn android.sun.**
 -dontwarn org.bouncycastle.**
+-dontwarn org.openjsse.**
+-dontwarn javax.naming.**
+-dontwarn sun.security.**
