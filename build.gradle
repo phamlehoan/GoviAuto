@@ -29,7 +29,7 @@ android {
         targetSdkVersion 29
         // CI truyền -PautoVersionCode / -PautoVersionName (từ tag vX.Y.Z); local giữ mặc định
         versionCode = (findProperty("autoVersionCode") ?: "1").toString().toInteger()
-        versionName = (findProperty("autoVersionName") ?: "1.1.5").toString()
+        versionName = (findProperty("autoVersionName") ?: "1.2.0").toString()
 
         // Chữ ký tham chiếu (SHA-256 chứng chỉ release, 64 hex) — CI/build-release truyền -PautoSigSha256.
         // Chia 4 mảnh để IntegrityGuard so từng mảnh (không để lộ chuỗi nguyên vẹn trong DEX).
